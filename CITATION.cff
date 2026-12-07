@@ -7,6 +7,8 @@ authors:
     given-names: Yuanhongde
     orcid: "https://orcid.org/0009-0002-0915-1481"
 license: MIT
+doi: "10.5281/zenodo.24931478"
+url: "https://doi.org/10.5281/zenodo.24931478"
 preferred-citation:
   type: unpublished
   title: "Sharp Guarantees for Layered Drafting, Penalized Nash Welfare, and Fixed-Agent Exact EF1 with EFkX"
@@ -16,4 +18,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0002-0915-1481"
   year: 2026
   month: 12
+  doi: "10.5281/zenodo.24931478"
+  url: "https://doi.org/10.5281/zenodo.24931478"
   license: CC-BY-4.0

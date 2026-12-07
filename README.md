@@ -2,7 +2,7 @@
 
 **Yuanhongde Wang** · December 7, 2026 · cs.GT · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24931478.svg)](https://doi.org/10.5281/zenodo.24931478)
 
 [Read the paper](paper/main.pdf) · [TeX source](paper/main.tex) · [Verification results](scripts/results.txt) · [Build status](BUILD_STATUS.txt)
 
@@ -51,4 +51,4 @@ cd paper && pdflatex -halt-on-error main.tex && bibtex main && pdflatex -halt-on
 
 ## Citation and licenses
 
-The paper and its source are © 2026 Yuanhongde Wang, licensed under CC BY 4.0. The verification software and accompanying software documentation use the MIT License. Zenodo metadata is prepared for a preprint deposit. [Paper license](paper/LICENSE) · [MIT license](LICENSE) · [Citation metadata](CITATION.cff) · [Zenodo metadata](.zenodo.json)
+The paper and its source are © 2026 Yuanhongde Wang, licensed under CC BY 4.0. The verification software and accompanying software documentation use the MIT License. Zenodo DOI: [`10.5281/zenodo.24931478`](https://doi.org/10.5281/zenodo.24931478). [Paper license](paper/LICENSE) · [MIT license](LICENSE) · [Citation metadata](CITATION.cff) · [Zenodo metadata](.zenodo.json)
