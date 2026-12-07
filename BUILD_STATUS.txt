@@ -1,0 +1,41 @@
+Flagship Paper 11
+Verified locally on 2026-12-07
+Subject classification: cs.GT
+
+PAPER                    PASS
+  paper/main.pdf: 9 pages; title, author and ORCID checked in the PDF.
+  pdfTeX 1.40.25 (TeX Live 2023/Debian), BibTeX 0.99d.
+  From paper/: pdflatex -halt-on-error main.tex && bibtex main &&
+    pdflatex -halt-on-error main.tex && pdflatex -halt-on-error main.tex
+  All four commands exited 0. The final full sequence on the built tree had
+  0 warnings, 0 undefined references or citations and 0 overfull or underfull boxes.
+  A second build from only main.tex and references.bib produced clean final
+  TeX/BibTeX logs and identical extracted text on every page.
+  PDF SHA-256: 0eb2ea1b6eab9cb94fab7b6f8579b0cfee864e8b33ad12d1406430ad62048930
+
+LEAN                     PASS
+  Lean 4.33.1; Mathlib 0df444a360eaa60ab8c11dca51a86af692955474.
+  From the repository root:
+    PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/EfkxEf1FairAllocation.lean
+  Exit 0. 19 theorems, 0 warnings, 0 sorry/admit placeholders.
+  Every theorem reports exactly [propext, Classical.choice, Quot.sound].
+  lean/verification.log is the combined stdout and stderr of the checker.
+  Transcript SHA-256: 9a6dafb5314545f621edb548c1c1d9602ce06243b762b8d640933c99c0cfd3a2
+
+EXACT PYTHON SUITE       PASS
+  Python 3.12.3, standard library, OPENBLAS_NUM_THREADS=1.
+  scripts/verify_probe.py exited 0 with assertions enabled.
+  diff -u against scripts/results.txt and the read-only probe transcript
+  each exited 0. Output size: 25 lines, 2162 bytes.
+  Transcript SHA-256: ad9809534ac27fc1afc94518d211cb06085d403fb902f85a15cdefb464ab7c71
+  The integer example through allocate(rows, 2) returns [[0], [1, 2, 3]]
+  after sorting each bundle. The solver also passed the forced-optimum
+  checks at all four pairs in {3,4} x {2,3}.
+
+METADATA                 PASS
+  CITATION.cff validated against the official CFF 1.2.0 JSON schema.
+  Zenodo JSON parsed. Its deposit type is publication/preprint and the license
+  is cc-by-4.0. Title and author identity agree across the PDF, CFF and JSON.
+  Paper license: CC BY 4.0. Software license: MIT.
+  Zenodo DOI pending. The correspondence file is a local draft. Its recipient
+  note records the difference between the requested names and the v1 byline.

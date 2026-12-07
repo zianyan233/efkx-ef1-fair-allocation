@@ -1,0 +1,31 @@
+{
+  "title": "Sharp Guarantees for Layered Drafting, Penalized Nash Welfare, and Fixed-Agent Exact EF1 with EFkX",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-07",
+  "license": "cc-by-4.0",
+  "description": "A preprint on simultaneous EF1 and approximate EFkX for indivisible goods with additive valuations. It gives sharp worst-case factors for layered drafting and globally maximized penalized Nash welfare. A top-2kn enumeration achieves exact EF1 and the penalized factor in polynomial bit time for fixed agent and deletion counts. The manuscript is CC BY 4.0. The accompanying Python and Lean code is MIT licensed.",
+  "keywords": [
+    "fair division",
+    "indivisible goods",
+    "EF1",
+    "EFkX",
+    "penalized Nash welfare",
+    "parameterized algorithms",
+    "cs.GT"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://arxiv.org/abs/2612.02868v1",
+      "relation": "references",
+      "scheme": "url",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}

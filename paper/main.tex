@@ -1,0 +1,626 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[hmargin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp Guarantees for Layered Drafting, Penalized Nash Welfare, and Fixed-Agent Exact EF1 with EFkX},
+ pdfauthor={Yuanhongde Wang},pdfsubject={Computer Science and Game Theory (cs.GT)}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\efkx}{\ensuremath{\mathrm{EF}k\mathrm{X}}}
+\newcommand{\PN}{\Phi_\gamma}
+\newcommand{\D}{\mathcal D}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\ts}{\theta_*}
+\newcommand{\ls}{\lambda_*}
+\raggedbottom
+\title{Sharp Guarantees for Layered Drafting, Penalized Nash Welfare, and Fixed-Agent Exact EF1 with EFkX}
+\author{Yuanhongde Wang\thanks{Generative AI assisted in drafting the manuscript, developing the arguments, and preparing verification code. Lean checks the algebraic statements identified in the appendix. A separate exact-arithmetic Python suite checks finite allocations and execution traces. The general allocation theorems are proved in the text.}\\[-1pt]
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For additive valuations over indivisible goods, how much envy can remain after
+the removal of any \(k\) goods if removing one suitably chosen good must
+eliminate envy entirely? We determine the exact worst-case factor of the
+layered drafting algorithm of Amanatidis, Korfiati, Matiatos, and Voudouris
+for every admissible threshold pair and every fixed \(n,k\ge2\).
+At the recommended thresholds, identical strictly positive rational
+valuations force the factor arbitrarily close to the bound under every schedule.
+For penalized Nash welfare, a two-agent family has a unique global maximizer.
+It is complete, every improving path from the best singleton matching ends
+there, and its factor approaches the published guarantee \(p_k\) from above.
+Conversely, some global maximizer at the recommended penalty uses at most
+\(2k\) goods per agent, drawn from her top \(2kn\). Both cutoffs are necessary
+in general. Exact enumeration and completion therefore give EF1 and
+\(p_k\)-\efkx{} in \(f(n,k)\operatorname{poly}(L)\) bit time. For three agents,
+complete EFX already implies an existence factor of one.
+\end{abstract}
+
+\section{The simultaneous guarantee}
+A bundle can contain both a good of great value to an observer and several
+goods the observer values at zero. Removing the valuable good may eliminate
+envy, even when removing all the zero-valued goods leaves the envy intact.
+This difference between EF1 and \efkx{} matters even at a uniquely optimal
+allocation on four goods. With rows \((100,127,1,2)\) and \((1,28,11,11)\),
+the optimum at the recommended two-deletion penalty gives the first agent just the first good.
+She can eliminate envy by removing the second good. Removing the last two
+instead leaves her with a comparison of \(100\) to \(127\). Giving her the
+second good as well achieves both fairness tests exactly. Section~\ref{sec:integer}
+computes the objective cost of this transfer.
+
+Write \(N\) for the \(n\) agents, \(M\) for the \(m\) goods, and
+\(v_i(B)=\sum_{g\in B}v_i(g)\), with \(v_i(g)\ge0\).
+A partial allocation assigns disjoint bundles \(A_i\) and leaves a pool
+\(M\setminus\bigcup_i A_i\). An allocation is complete if the pool is empty.
+Write \(u_i=v_i(A_i)\). Following Definition~2.1 of \cite{akmv}, EF1
+requires that for each nonempty \(A_j\) there is a \(g\in A_j\) with
+\(u_i\ge v_i(A_j\setminus\{g\})\), for each observer \(i\).
+For \(\alpha\)-\efkx{} we require
+\begin{equation}
+  u_i\ge\alpha\,v_i(A_j\setminus D)
+  \quad\text{for all }i,j,\quad D\subseteq A_j,\quad
+     |D|=\min\{k,|A_j|\}.                                      \label{eq:test}
+\end{equation}
+By additivity the strongest test removes the \(k\) least valuable goods for
+\(i\), including zeros, or the whole bundle if it is smaller.
+Write \(\rho_k(A)\) for the largest \(\alpha\in[0,1]\) satisfying
+\eqref{eq:test}. A zero residual gives no constraint. EFX denotes
+\eqref{eq:test} at \(k=\alpha=1\). Algorithmic inputs have binary-encoded
+rational singleton values and total length \(L\).
+
+\paragraph{Prior bounds.}
+For \(k\ge2\), let
+\[
+ \gamma_k=\frac{1+\sqrt{4k^2+1}}{2k},\qquad
+ p_k=\frac1{\gamma_k}=\frac{\sqrt{4k^2+1}-1}{2k},\qquad
+ d_k=\frac{k+\sqrt{k^2+4}-2}{2k}.
+\]
+Amanatidis et al.~\cite{akmv} obtain exact EF1 with \(p_k\) by penalized
+local search and with \(d_k\) by layered drafting. Their exact search
+has a pseudo-polynomial bound on integers. Their polynomial threshold search
+achieves factors \(1-\delta\) and \((1-\delta)p_k\), respectively.
+For comparison, round robin followed by completion gives EF1 and
+\(k/(k+1)\). The algorithm of Filos-Ratsikas, Kalantzis, and Wang
+\cite{fkw} guarantees \((k+1)/(k+2)\) for \efkx{}. Its worst-case
+EF1 factor is at most \((k+1)/(k(k+2))\) \cite[App.~F]{akmv}.
+Taking \(\delta=1/(20k)\) in the threshold search improves both of those
+factors, although its output can violate exact EF1 \cite[Sec.~4]{akmv}.
+
+\paragraph{What sharpness measures.}
+For a fixed algorithm and fixed parameters, we take the infimum of
+\(\rho_k(A)\) over rational inputs with the specified number of agents and
+over allowed executions on those inputs. Section~\ref{sec:draft} also gives
+an upper bound holding for the \emph{best} execution on each input in one
+family. Proposition~B.1 of \cite{akmv} already establishes sharpness for
+permitted local-search executions. Section~\ref{sec:pnw} strengthens its
+examples to unique global maximizers and, at \(\gamma_k\), forced terminal
+allocations. Section~\ref{sec:kernel} uses global optimality constructively.
+The resulting polynomial-time factors for three or four agents are
+\((\sqrt{17}-1)/4\) for \(k=2\) and \((\sqrt{37}-1)/6\) for \(k=3\).
+The existence question optimizes over \emph{all} complete allocations.
+
+\paragraph{Completion.}
+We use envy-cycle elimination (ECE) as in Algorithm~1 of \cite{akmv}.
+An arc \(i\to j\) denotes strict envy. While the pool is nonempty, rotate
+bundles along strict envy cycles until the graph is acyclic, then give any
+pool good to any source. Each agent's own value weakly increases. Call a
+bundle \emph{touched} if it receives a pool good during ECE, tracking its
+contents through rotations. Just before its last insertion it was unenvied,
+so deleting the last good witnesses EF1 against every observer in the final
+allocation. An untouched bundle retains its pre-completion contents.
+
+\section{The four bounds for layered drafting}\label{sec:draft}
+Fix \(\theta\ge k\) and \(1<\lambda<\theta\).
+Algorithm~4 of \cite{akmv} gives distinct goods to distinct agents when
+\(m\le n\). Otherwise it caps the number of rounds at \(m\) and builds a
+singleton assignment. At each step an unassigned agent \(i\) compares
+held goods to her favorite free good \(g\). She first tests whether some
+good held in class 2 or 3 is worth strictly more than \(\theta v_i(g)\).
+If so, she takes a most valuable such good and enters class 1. Failing
+this, a strict test against \(\lambda v_i(g)\) on class 3 can put \(i\) in
+class 2 by the same operation. A displaced holder becomes unassigned.
+If both tests fail, \(i\) takes \(g\) and enters class 3. For the first
+\(k-1\) draft rounds, class 3 chooses favorite free goods before class 2,
+in decreasing order of last assignment time within each class. Class 3
+alone has a final round. Picks cease when the pool is empty. ECE completes
+the resulting allocation.
+
+\begin{theorem}\label{th:draft}
+For each fixed \(n,k\ge2\), the infimum for Algorithm~4 is
+\begin{equation}
+ \D_k(\theta,\lambda)=
+ \min\left\{\frac1\lambda,\ \frac{\theta}{\theta+1},\
+                \frac{\lambda+k-1}{\lambda+k},\ \frac{k+1}{k+2}\right\}.
+                                                               \label{eq:draft}
+\end{equation}
+For each \(\varepsilon>0\) there is an identical, strictly positive rational
+profile on which every execution has factor at most \(1/\lambda+\varepsilon\).
+\end{theorem}
+\begin{proof}
+Theorem~5.3 of \cite{akmv} supplies the lower bound and EF1 for every
+execution. In its proof an untouched bundle gives the first term. For a
+touched bundle the last pool good is worth at most the observer's drafted
+value divided by \(\theta,\lambda+k-1,k+1\) in classes 1, 2, 3,
+respectively. Before the insertion the bundle was unenvied. We realize each bound.
+
+\emph{Identical valuations.}
+Give one good value \(r\in\Q\cap(1,\lambda]\), another \(n-1\) goods value
+one, and \(nk\) goods rational values in \((0,e]\), where \(e<1\).
+The first agent takes \(r\). While any agent is unassigned, a unit remains
+available to each subsequent agent, and \(r\le\lambda<\theta\) prevents a
+steal. The strict inequality in the test matters when \(r=\lambda\).
+Every agent consequently drafts \(k\) small goods. A unit holder's utility
+is at most \(1+ke\), whereas deleting the \(k\) small goods from the first
+bundle leaves \(r\). The pool is exhausted, independently of all choices.
+Taking rational \(r\to\lambda\) from below and \(e\to0\) proves the
+policy-independent bound.
+
+\emph{A touched bundle for each draft class.}
+Use two agents, observer \(i\) and recipient \(j\).
+Agent \(j\) values each of \(a,b\) at 2 and each of \(k\) filler goods at 1.
+Agent \(i\) values \(a\) at \(s\), and has \(p\) designated unit goods
+available for the draft. Write \(H=s+p\). Add goods of value at most one to
+\(i\) with total \(H\) (unit goods and a possible fractional remainder),
+and one more unit good \(z\). All unspecified values are zero.
+\[
+\begin{array}{cllc}
+\toprule
+\text{Class of }i&\text{Initial assignments in order}&s\in\Q&p\\
+\midrule
+1&j:a,\ i\text{ takes }a,\ j:b&s>\theta&0\\
+2&j:a,\ i\text{ takes }a,\ j:b&\lambda<s<\theta&k-1\\
+3&i:a,\ j:b&s=1&k\\
+\bottomrule
+\end{array}
+\]
+The tail goods are free from the start. Thus the best free alternative at
+each steal is exactly one, and the indicated strict test applies. When
+\(j\) is displaced, \(b\) is as valuable to her as \(a\), so \(j\) takes
+\(b\) in class 3. In the third row the initial ties permit the indicated
+choices. In the draft \(j\) can take the fillers and \(i\) her designated
+units. Agent \(i\) has utility \(H\) and assigns value zero to \(j\)'s draft.
+
+Give all remaining goods to \(j\), placing \(z\) last. Before each insertion
+\(i\) values the current bundle at most \(H\), while \(j\) weakly prefers
+her own bundle throughout. Thus the graph is acyclic and \(j\) is a source
+at every required step, including the equality just before inserting \(z\).
+Deleting \(k\) fillers leaves value \(H+1\) to \(i\), the entire value of
+\(j\)'s bundle to her. Deleting \(z\) alone witnesses EF1. The resulting
+factor is exactly \(H/(H+1)\). For class 1 take rational \(s\downarrow
+\theta\), for class 2 take \(s\downarrow\lambda\), and for class 3 take the
+displayed value. These give the last three terms of \eqref{eq:draft}.
+Each additional agent can take \(k+1\) private positive goods, one initially
+and one in each draft round. Set all cross-values to zero. Such agents neither
+steal nor interfere with the ECE trace.
+\end{proof}
+
+\begin{corollary}\label{cor:draft}
+The largest fixed-threshold worst-case factor is \(d_k\). It is attained
+precisely at \(\lambda=\ls=1+1/\ts\), \(\theta\ge\ts\), where
+\(\ts=(k+\sqrt{k^2+4})/2\). At these parameters, even selecting the best
+execution on every input has worst-case factor \(d_k\).
+\end{corollary}
+\begin{proof}
+The first term of \eqref{eq:draft} strictly decreases in \(\lambda\) and
+the third strictly increases. Their crossing satisfies
+\(\lambda^2+(k-2)\lambda-k=0\). Put \(\theta'=\lambda+k-1\) at its
+positive root. Then \(\lambda\theta'=\theta'+1\), giving
+\((\theta')^2-k\theta'-1=0\) and \(\theta'=\ts\). Since \(k<\ts<k+1\),
+the fourth term strictly exceeds the common value. The second term meets
+or exceeds it precisely when \(\theta\ge\ts\). Finally
+\[
+ \frac1{\ls}=\frac{\ts}{\ts+1}=\frac{\ts-1}{k}=d_k.
+\]
+More generally the fourth term is redundant in the minimum. For
+\(\lambda\le2\) the third term is at most the fourth, and for \(\lambda>2\)
+the first is less than \(1/2\). The class-3 example still attains the
+class-3 bound. The final assertion follows from the identical valuations
+in Theorem~\ref{th:draft}.
+\end{proof}
+At the smallest optimal \(\theta\), the additional EFX and groupwise maximin
+share guarantees of Algorithm~4 are both \(1/\ts\) \cite[App.~E]{akmv}.
+The threshold optimization fixes parameters before the input is seen.
+
+\section{Sharpness at a global welfare optimum}\label{sec:pnw}
+A positive matching assigns each agent a distinct good of positive value.
+On such an instance the maximum of
+\begin{equation}
+  \PN(X)=\prod_{i\in N}\frac{v_i(X_i)}{\gamma^{|X_i|-1}},
+        \qquad \gamma>1,                                      \label{eq:pnw}
+\end{equation}
+over partial allocations is positive. Starting at a positive singleton
+matching, Algorithm~2 of \cite{akmv} allows strictly improving
+\textsc{add} operations from the pool, \textsc{drop} operations to the
+pool, and single-good \textsc{move} operations between agents. A donor
+must hold at least two goods. The algorithm completes a local optimum by
+ECE. Put \(\phi=(1+\sqrt5)/2\) and, on \(1<\gamma\le1+1/k\), write
+\[
+ U_k(\gamma)=\frac{k(\gamma-1)}{k-(k-1)\gamma}.
+\]
+The denominator is positive on this interval. Theorem~3.4 of \cite{akmv}
+gives exact EF1 for \(1<\gamma\le\phi\), with \efkx{} factor equal to the
+smaller of \(U_k(\gamma)\) and \(1/\gamma\), taking only \(1/\gamma\)
+when \(\gamma>1+1/k\). The bound applies to every local optimum and every
+permitted completion. The first branch increases, the second decreases,
+and equality is equivalent to \(k\gamma^2-\gamma-k=0\).
+Its positive root satisfies \(1<\gamma_k<1+1/k\).
+The same search at \(\gamma_k\) guarantees \((\gamma_k-1)\)-EFX.
+For \(k=2\) it also gives \((\phi-1)\) of the pairwise maximin share
+and \(1/(3\gamma_2)\) of the groupwise maximin share, with a factor
+\(1-\delta\) loss for threshold search \cite[App.~C]{akmv}.
+
+\begin{theorem}\label{th:pnw}
+Fix \(n,k\ge2\). On positive-matching rational inputs, the infimum for
+global maximization of \eqref{eq:pnw} followed by ECE is
+\[
+ \begin{cases}
+ U_k(\gamma),&1<\gamma\le\gamma_k,\\
+ 1/\gamma,&\gamma_k\le\gamma\le\phi.
+ \end{cases}
+\]
+Both upper bounds admit examples with a unique global maximizer.
+For \(1<\gamma\le\gamma_k\) it is complete, and every maximal improving
+path from the unique maximum-welfare singleton matching reaches it.
+At \(\gamma_k\), strictly positive rational instances with these properties
+have factors arbitrarily close to \(p_k\) from above.
+\end{theorem}
+
+\begin{proof}
+Every positive global maximizer is locally optimal, which gives the lower
+bounds. For sharpness we modify the examples of \cite[Prop.~B.1]{akmv}.
+Two agents suffice. Additional agents may each have one private good of
+value one with all cross-values zero. Every positive global maximizer
+assigns these goods to their owners. Every path below keeps them there.
+
+\emph{The complete maximizer.}
+Suppose \(1<\gamma\le\gamma_k\). Set \(b_0=1-1/\gamma\). Choose rational
+\(b>b_0\) sufficiently close to \(b_0\), set \(X=1-kb\), and choose
+rational \(h\) with \(1<h<X/(kb)\). Such choices exist because
+\(kb_0/(1-kb_0)=U_k(\gamma)\le p_k<1\), so \(X>kb\ge b\) holds near
+the endpoint. The two rows are
+\begin{equation}
+ \begin{array}{c|ccc}
+       &a&x& y_1,\ldots,y_k\ \text{(each)}\\ \hline
+   i   &1&h&0\\
+   j   &0&X&b
+ \end{array} .                                                \label{eq:untouched}
+\end{equation}
+The candidate gives \(a\) to \(i\) and \(x,y_1,\dots,y_k\) to \(j\).
+Their utilities are one apiece. A positive optimum assigns no good of
+zero value to its owner, since dropping such a good strictly raises
+\(\PN\). We consider all possible locations of \(x\).
+
+If \(x\) is pooled, adding it to \(j\) improves welfare since her utility is at
+most \(kb\), and \(X>b>(\gamma-1)kb\) since \(k(\gamma-1)<1\).
+If \(j\) owns \(x\), adding any missing \(y\) is profitable. Her value
+before that addition is at most \(1-b\), and \(b>(\gamma-1)(1-b)\).
+Positivity forces \(a\) to \(i\), leaving only the candidate.
+
+If \(i\) owns \(x\), agent \(j\) must hold some \(y\). Every missing \(y\)
+improves welfare when added to \(j\), since \(k(\gamma-1)<1\).
+Adding \(a\) to \(x\) also improves welfare, as
+\[
+ (\gamma-1)h <(\gamma-1)\frac{1-kb_0}{kb_0}
+              =\frac{k-(k-1)\gamma}{k}<1 .
+\]
+The best competitor of this kind thus uses all goods and the same total
+penalty exponent. Its welfare divided by the candidate's is
+\((1+h)kb<1\), because \(h<X/(kb)\) and \(X+kb=1\).
+This proves uniqueness over \emph{all partial allocations}.
+
+The singleton matching \((a,x)\) has product \(X\), and all other positive
+singleton products are \(b\) or \(hb<X/k\). Thus the start is unique.
+After adding any \(t\) of the \(y\)'s to \(j\), each remaining such addition
+is profitable. Giving a pool \(y\) to \(i\) strictly loses welfare.
+Any legal drop from \(j\) removes at least \(b>b_0\) while her current
+value is at most one, so its multiplier is strictly less than one. Moving
+a \(y\) to \(i\) strictly loses donor utility. A legal move of \(x\)
+cancels the penalty factors and has multiplier
+\[
+ (1+h)\frac{tb}{X+tb}\ \le\ (1+h)kb\ <1.
+\]
+A private agent values every transferable core good at zero. These exhaust
+the moves, since singleton donors cannot give up a good. Thus every maximal
+path adds all \(k\) goods to \(j\). The final allocation has exact EF1
+(delete \(x\)), and its factor is \(1/h\) (delete all the \(y\)'s).
+Take rational \(b\downarrow b_0\) and \(h\) tending to \((1-kb_0)/(kb_0)\)
+within the strict intervals. Then \(1/h\to U_k(\gamma)\) from above.
+
+All global and singleton comparisons against the respective winners are
+strict on finite sets. Each legal neighbor at each reachable state has a
+strict comparison to that state. All these signs persist on an open
+neighborhood of the instance, by continuity of \eqref{eq:pnw}.
+Replace every zero by a sufficiently small positive rational. With positive
+own utilities, \(\rho_k\) is continuous at the target. Indeed, it is the
+minimum of the capped ratios in \eqref{eq:test}, setting a capped ratio
+to one at zero residual. At each family member the perturbation can be
+chosen to change the factor by less than half its positive distance from
+\(U_k(\gamma)\). This gives the claimed strictly positive limiting family.
+
+\emph{A partial maximizer and a tight completion.}
+For \(\gamma_k\le\gamma\le\phi\), give \(i\) a private good \(a\) of
+value one and \(j\) a private good \(y\) of value one. There are \(k-1\)
+universally zero goods, \(t\) goods worth \(1/t\) each to \(i\), and one
+last good worth rational \(q\) to \(i\). Choose \(1/t<\gamma-1\) and
+\(0<q<\gamma-1\). All other entries are zero. The matching \((a,y)\)
+is the unique best singleton assignment. Agent \(j\) needs \(y\), and
+if agent \(i\) lacks \(a\), she can replace any
+one of her goods by that strictly better free good. Hence she owns \(a\) at an optimum. If \(i\) also holds
+\(\ell\ge1\) positive extras, her value is strictly less than
+\(1+\ell(\gamma-1)\le\gamma^\ell\). Thus the singleton matching itself
+uniquely maximizes \eqref{eq:pnw}.
+
+Give every pool good to \(j\), the \(q\)-good last. Before each insertion
+\(i\) values \(j\)'s bundle at most one and \(j\) never envies \(i\).
+Deleting \(y\) and the \(k-1\) zero goods leaves value \(1+q\) for \(i\),
+so the factor is precisely \(1/(1+q)\). Let \(q\uparrow\gamma-1\) through
+rationals. Here sharpness uses the specified legal completion. At the
+crossing the first construction also applies, with an empty pool.
+\end{proof}
+
+The touched example further bounds the worst-case performance of penalties
+above \(\phi\). Require \(1/t,q<\min\{1,\gamma-1\}\) in the same proof.
+The limiting factor is \(1/(1+\min\{1,\gamma-1\})\le1/\phi<p_k\).
+Thus increasing the fixed penalty past \(\phi\) cannot improve on \(p_k\)
+when all ECE choices are allowed.
+
+\subsection{A four-good certificate and a welfare-decreasing repair}\label{sec:integer}
+For the positive integer rows in the introduction let
+\(A=(\{a\},\{x,y_1,y_2\})\) in the order of the displayed columns.
+At \(k=2\) the exact verifier compares \(\Phi_{\gamma_2}(A)\) with all
+\(3^4=81\) partial assignments. It certifies one global maximizer, the
+unique singleton start \((a,x)\), and only the two possible orders of
+adding the \(y\)'s to the second agent. In \(A\), EF1 holds and
+\(\rho_2(A)=100/127<4/5\). Transferring \(x\) to the first agent changes
+the objective by the factor
+\[
+ \frac{227}{100}\frac{22}{50}=\frac{2497}{2500}.
+\]
+There are seven allocations satisfying both conditions exactly among the
+16 complete assignments, including the transferred allocation.
+
+The same transfer repairs the entire family \eqref{eq:untouched}.
+Both core bundles then have size at most \(k\), making \eqref{eq:test}
+automatic. Agent \(i\) values the remaining \(y\)'s at zero and agent \(j\)
+can delete \(x\) from \(i\)'s bundle for EF1. Private singleton agents
+preserve these comparisons. On the strictly positive four-good example
+the second agent values the residual \(a\) at one, below her new utility
+of 22. Whether an EF1-preserving transfer rule can guarantee a strict
+uniform improvement on \(p_k\) is open.
+
+\section{A bounded search for fixed numbers of agents and deletions}\label{sec:kernel}
+The same drop inequality that controls deletions for fairness also controls
+how much of the input a global maximizer can use.
+
+\begin{theorem}\label{th:kernel}
+For binary rational additive valuations and \(k\ge2\), a complete allocation
+satisfying EF1 and \(p_k\)-\efkx{} can be computed in
+\(f(n,k)\operatorname{poly}(L)\) bit operations. On a positive-matching
+instance the partial stage finds a global maximizer of
+\(\Phi_{\gamma_k}\), enumerating only the top \(2kn\) goods of each agent.
+\end{theorem}
+\begin{proof}
+\emph{Cardinality.}
+Write \(\gamma=\gamma_k\). At a global maximizer with positive product,
+agent \(i\) holding a nonsingleton \(B\) cannot profitably drop any \(g\).
+The multiplier for that drop is \(\gamma(1-v_i(g)/v_i(B))\), so
+\(v_i(g)\ge(1-1/\gamma)v_i(B)\). Summing over \(B\) and dividing by
+\(v_i(B)>0\) gives
+\begin{equation}
+ |B|\le\frac{\gamma}{\gamma-1}=k(\gamma+1)<2k+1.              \label{eq:cap}
+\end{equation}
+The equality follows from \(k(\gamma^2-1)=\gamma\) and the strict
+inequality from \(\gamma<1+1/k\). Thus each agent holds at most \(2k\)
+goods, including the singleton case. Every assigned good has positive
+value to its owner.
+
+\emph{Rank exchange.}
+Fix for each agent a total order of goods by weakly decreasing value,
+refining ties consistently. Among global maximizers choose one minimizing
+the sum of owner ranks of assigned goods (rank one is best). Suppose \(i\)
+holds \(g\) outside her first \(2kn\). At most \(2kn\) goods are assigned
+in all, including \(g\). At least one of her first \(2kn\) goods is
+therefore free. It has value at least \(v_i(g)>0\).
+Substitute this good for \(g\). Cardinalities are unchanged and the product
+weakly increases. A strict gain contradicts optimality, and equality strictly
+lowers the rank sum. Hence a maximizer exists inside the lists. If fewer
+than \(2kn\) goods exist, use them all.
+
+\emph{Enumeration and exact comparison.}
+Rank the goods, discard zero entries in each retained list, and enumerate
+pairwise disjoint nonempty subsets of size at most \(2k\), one per agent.
+The union of the lists contains at most \(2kn^2\) distinct goods. The number
+of tuples considered is at most
+\begin{equation}
+ \left(\sum_{s=1}^{2k}\binom{2kn}{s}\right)^n .               \label{eq:count}
+\end{equation}
+Represent a score as \(P/\gamma^a\), with \(P\) the rational utility
+product and \(a=\sum_i(|B_i|-1)\). To compare with \(Q/\gamma^b\) when
+\(a\le b\), compare \(P\gamma^{b-a}\) to \(Q\). Starting at \((P,0)\),
+multiply \(c+d\gamma\) successively by \(\gamma\) using
+\((c,d)\mapsto(d,c+d/k)\). If the resulting \(d>0\), compare
+\((Q-c)/d\) to \(\gamma\). A negative cut is below \(\gamma\). For
+a nonnegative cut \(r\), the sign of \(kr^2-r-k\) gives its position
+relative to the positive root. If \(d=0\), compare rationals directly.
+
+Rational additions and products for a tuple have bit lengths polynomial
+in \(L\) with parameter-dependent factors. Their denominators divide the
+product of the input denominators used, and the recurrence uses at most
+\(2kn\) extra factors of \(k\). Sorting and scanning take polynomial bit
+time. Bound \eqref{eq:count} depends on \(n,k\) alone. Complete the winning
+tuple by ECE on \emph{all} original pool goods. Between insertions the set
+of bundles is fixed, and each rotation strictly improves each participating
+agent's rank among at most \(n\) bundles. There are at most \(n(n-1)\)
+rotations per insertion. The local-optimum guarantee of \cite[Thm.~3.4]{akmv}
+applies since a global maximizer admits no improving local move.
+
+\emph{Deficient matching.}
+For completeness, use the reduction of \cite[Lem.~A.1]{akmv}. Compute a
+maximum matching in the bipartite graph of positive entries. From unmatched
+agents \(U\), mark all reachable agents \(R\) and goods \(G\), traversing
+positive edges from agents and matching edges from goods. Every reached
+good is matched, since an unmatched one would end an augmenting path.
+Its owner is reached, so the matching pairs \(G\) with \(R\setminus U\).
+Agents in \(R\) value every good outside \(G\) at zero. Give each agent in
+\(R\setminus U\) her matched singleton and solve the positive-matching
+instance on \(N\setminus R,M\setminus G\). Leave \(U\) empty unless
+\(R=N\), in which case give one unmatched agent all residual universally
+zero goods. A bundle from \(R\) is empty, a singleton, or universally
+zero. An observer in \(R\) values every outside bundle at zero. These
+cross-comparisons satisfy both tests exactly, and all other comparisons
+are inherited. This also covers empty pools and markets with no positive
+edges.
+\end{proof}
+
+\begin{proposition}\label{prop:cutoffs}
+For every \(n,k\ge2\), there is a common strict rational ranking on \(2kn\)
+goods for which every global maximizer assigns all goods and gives each
+agent \(2k\). Thus shortening every owner's list to \(2kn-1\), or capping
+all holdings at \(2k-1\), can exclude every global maximizer.
+\end{proposition}
+\begin{proof}
+First give every good unit value to everyone. A bundle of size \(\ell\ge1\)
+contributes \(\ell/\gamma_k^{\ell-1}\). Adding one good multiplies this
+by \((1+1/\ell)/\gamma_k\), greater than one precisely when
+\(\ell<1/(\gamma_k-1)\). Equation~\eqref{eq:cap} gives
+\[
+ 2k-1<\frac1{\gamma_k-1}=k(\gamma_k+1)-1<2k .
+\]
+Thus the unique maximizing size is \(2k\). Every agent can have this size
+simultaneously, and every other size vector has strictly smaller product.
+There are finitely many partial allocations. A sufficiently small common
+rational perturbation of the unit values preserves the strict gap from a
+fixed balanced allocation to every unbalanced one, and can make the common
+ranking strict. All maximizers must still use the last-ranked good.
+\end{proof}
+
+\begin{corollary}\label{cor:four}
+For each \((n,k)\in\{3,4\}\times\{2,3\}\), exact EF1 and the penalized
+factor \(p_k\) are attainable in polynomial bit time.
+\end{corollary}
+\begin{proof}
+In these four cases the enumeration bound \eqref{eq:count} is a constant.
+The respective per-owner lists have length at most \(12,18,16,24\)
+in the order \((3,2),(3,3),(4,2),(4,3)\). For every \(k\ge2\),
+\(\sqrt{k^2+4}<k+1\) and \(\sqrt{4k^2+1}>2k\), giving \(p_k>d_k\)
+by subtraction of the numerators. In particular \(d_2=1/\sqrt2\) and
+\(d_3=(1+\sqrt{13})/6\).
+\end{proof}
+A single polynomial-time algorithm on unrestricted inputs can use this
+solver on the four pairs and Algorithm~4 elsewhere. The exponential
+dependence in \eqref{eq:count} is consistent with strong NP-hardness of
+global maximization for variable agent count and every fixed
+\(1<\gamma<3/2\) \cite[Thm.~D.1]{akmv}.
+
+\section{Exact existence and remaining questions}
+\begin{proposition}
+For \(n=2,3\) and every \(k\ge1\), a complete allocation with exact EF1 and
+exact \efkx{} exists under nonnegative additive valuations.
+\end{proposition}
+\begin{proof}
+For two agents the cutter sorts goods in decreasing order of her value
+and adds each to a currently lower-valued pile. The chooser takes her
+preferred pile. If the cutter envies the other pile, consider the last
+good inserted in it. That good has minimum value in the pile. Immediately
+before its insertion the pile had weakly smaller value than its companion,
+whose value could only grow. Removing any good from the final envied pile
+therefore suffices. The chooser has no envy.
+
+For three agents use the complete EFX theorem of Chaudhury, Garg, and
+Mehlhorn~\cite{cgm}. To obtain the zero-inclusive inequalities even from
+a positive-valuation statement, add \(1/t\) to every entry of the finite
+valuation matrix. Infinitely many positive integers \(t\) share the same
+EFX allocation. Its finitely many weak inequalities pass to the limit.
+Finally, EFX gives EF1 on each nonempty bundle. For any admissible nonempty
+\(D\) choose \(g\in D\) and use \(v_i(A_j\setminus D)\le
+v_i(A_j\setminus\{g\})\). An empty tested bundle satisfies the condition
+directly.
+\end{proof}
+
+For four agents, Ashuri, Gkatzelis, and Sgouritsa prove existence of EF2X
+and give a polynomial-time EF2X algorithm for three agents \cite{ags}.
+To see why EF2X alone leaves the EF1 question open, take identical valuations
+and bundles of values \(\{1\}\) and \(\{H,H\}\) for \(H>1\). This allocation satisfies EF2X and violates EF1.
+For four agents and at most nine goods, complete strong EFX already yields
+both exact conditions \cite{afm}. For arbitrary numbers of goods, the
+four-agent simultaneous existence question remains open here.
+
+The constructions delimit two algorithmic approaches to the general
+questions in \cite[Sec.~6]{akmv}. Can a polynomial-time algorithm attain
+or approach \(p_k\) for unbounded \(n\) while preserving exact EF1?
+Can a local optimum at \(\gamma_k\) be computed in polynomial bit time,
+or is the search PLS-hard? Does a complete, simultaneously exact EF1 and
+\efkx{} allocation exist for all \(n\) and \(k\ge2\)? The existence of
+complete EFX for arbitrary additive agents, and of complete \efkx{} alone
+for arbitrary agent count and fixed \(k\), also remain open in general.
+For the welfare method, the bound for touched bundles may depend on the
+choice of completion. An input-dependent choice of thresholds or a
+fairness-preserving transfer after completion would likewise require a
+separate analysis. The unique complete example rules out improving the
+recommended welfare factor solely by selecting a better local-search path
+from its best singleton matching or a better ECE completion of its optimum.
+
+\appendix
+\section{Exact certificates and scope of verification}\label{app:verification}
+The companion code uses rational arithmetic and integer square roots.
+For small \(n,k\) it enumerates all admissible deletions in
+\eqref{eq:test} and the best single deletion for EF1. The following are
+actual output factors, with exact EF1 throughout. The class rows use
+\(\lambda=5/4\), \(\theta=k\) for class 1 and \(\theta=k+1\) otherwise.
+For the forced and touched welfare families the penalty is \(\gamma_k\).
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Construction & \(k=2\) & \(k=3\)\\
+\midrule
+Draft, touched in the comparison with class 1 & \(2001/3001\)&\(3001/4001\)\\
+Draft, touched in the comparison with class 2 & \(2251/3251\)&\(3251/4251\)\\
+Draft, touched in the comparison with class 3 & \(3/4\)&\(4/5\)\\
+Welfare, forced complete optimum &\(10970000/14028903\)&\(45910000/54085409\)\\
+Welfare, touched after the optimum &\(10000/12807\)&\(2500/2951\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+These five rows give the same factors for \(n=2,3,4\). For the common
+positive draft profile the script sets the high value to
+\(\lfloor10^4\ls\rfloor/10^4\) and gives the small goods distinct values
+\(j/10^8\), \(1\le j\le nk\). All \(n!\) singleton schedules are checked.
+At \(n=2\) the respective factors are \(50000003/70710000\) and
+\(3571429/4652500\). The transcript gives all six fractions.
+The replay checks favorite selections, classes, acyclicity and source
+status at each prescribed insertion. For the forced optimum it checks
+all \(2^k\) reachable subsets of additions, all legal neighbors, and every
+singleton matching. The global comparator enumerates owners including the
+pool, omitting zero-value placements by the strict drop argument. The
+four-good positive certificate requires no such pruning.
+
+For the solver, an independent rational-interval comparator exhausts
+\(19683\), \(3125\), and \(1024\) unrestricted partial assignments on three
+dense profiles. The comparator brackets \(\gamma_k\) with rational
+endpoints, refining until the scores separate. For positive products
+and unequal exponents the scores are distinct because the conjugate of
+\(\gamma_k\) is \(-1/\gamma_k\) and the two have distinct absolute values,
+so no nonzero power is rational. Four deficient-support profiles exercise
+the matching reduction, including empty and universally zero inputs.
+On eight strictly ranked goods with identical rows \((10000,\ldots,10007)\),
+all eight maximizers among \(6561\) partial assignments use the eighth-ranked
+good. As an independent existence check, the suite finds complete EFX on
+every binary five-good profile up to permutation of goods for \(n=2,3\).
+The counts are \(\binom{2^n+4}{5}=56,792\), respectively.
+
+The Lean file proves the crossing equations and the optimized four-term
+minimum, the branch ordering for \(\gamma\), the integer bundle cap from
+the drop inequality, the rank-counting argument, and rational comparisons
+for the certificates above. The general extremal constructions, global
+uniqueness, continuity arguments, and running-time analysis are mathematical
+proofs in the preceding sections. Instructions for reproducing both checks
+are in the accompanying repository.
+The manuscript is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

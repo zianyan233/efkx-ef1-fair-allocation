@@ -1,0 +1,25 @@
+Exact arithmetic. For each score below EF1 = 1. D = 10000
+k=2 n=2  draft canonical=50000003/70710000  draft C1,C2,C3=2001/3001,2251/3251,3/4
+         PNW forced=10970000/14028903 (global states 24)  touched=10000/12807 (global states 256)
+k=2 n=3  draft canonical=100000007/141420000  draft C1,C2,C3=2001/3001,2251/3251,3/4
+         PNW forced=10970000/14028903 (global states 48)  touched=10000/12807 (global states 512)
+k=2 n=4  draft canonical=4166667/5892500  draft C1,C2,C3=2001/3001,2251/3251,3/4
+         PNW forced=10970000/14028903 (global states 96)  touched=10000/12807 (global states 1024)
+k=3 n=2  draft canonical=3571429/4652500  draft C1,C2,C3=3001/4001,3251/4251,4/5
+         PNW forced=45910000/54085409 (global states 48)  touched=2500/2951 (global states 1024)
+k=3 n=3  draft canonical=20000003/26054000  draft C1,C2,C3=3001/4001,3251/4251,4/5
+         PNW forced=45910000/54085409 (global states 96)  touched=2500/2951 (global states 2048)
+k=3 n=4  draft canonical=50000009/65135000  draft C1,C2,C3=3001/4001,3251/4251,4/5
+         PNW forced=45910000/54085409 (global states 192)  touched=2500/2951 (global states 4096)
+n=2 integer PNW example, unique global and forced local output: 100/127 < 4/5, EF1-preserving transfer gives 1
+n=3 integer PNW example, unique global and forced local output: 100/127 < 4/5, EF1-preserving transfer gives 1
+n=4 integer PNW example, unique global and forced local output: 100/127 < 4/5, EF1-preserving transfer gives 1
+Positive integer rows (100,127,1,2) and (1,28,11,11): 1 global optimum / 81 partial assignments, 7 exact EF1+EF2X / 16 full assignments.
+n=2 m=5 binary, profiles up to column permutations with complete EFX: 56
+n=3 m=5 binary, profiles up to column permutations with complete EFX: 792
+Kernel solver k=2 n=2 m=9, unrestricted partial states=19683, complete EFkX=1
+Kernel solver k=2 n=4 m=5, unrestricted partial states=3125, complete EFkX=1
+Kernel solver k=3 n=3 m=5, unrestricted partial states=1024, complete EFkX=1
+Deficient matching reduction: four regression profiles passed.
+Rank cutoff k=2 n=2: all 8 maximizers use the rank-8 good (6561 partial assignments).
+All assertions passed.
